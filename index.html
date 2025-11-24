@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ворожіння на Картах Таро</title>
+    <!-- Підключення Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Використання шрифту Inter --><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Налаштування кольорів та шрифтів для містичної теми */
+        :root {
+            --color-bg: #1c0f2b; /* Темно-фіолетовий фон */
+            --color-card-back: #1a234f; /* Темно-синій для рубашки */
+            --color-card-pattern: #a7b7e0; /* Світліший синій для візерунка */
+            --color-highlight: #facc15; /* Золотисто-жовтий для підсвічування */
+            --color-text: #fef3c7; /* Світло-бежевий текст */
+            --color-accent: #a78bfa; /* Лавандовий акцент */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg); /* Гарантований темний фон */
+            color: var(--color-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow-x: hidden;
+            padding-top: 1rem;
+            /* ЗБІЛЬШЕНО ВІДСТУП ЗНИЗУ ДЛЯ ГАРАНТІЇ КЛІРЕНСУ (16rem) */
+            padding-bottom: 16rem; 
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%234a2d73' fill-opacity='0.2' fill-rule='evenodd'%3E%3Cpath d='M0 60V0h60v60H0zm58-2V2H2v56h56zM12 4a8 8 0 0 0-8 8v36a8 8 0 0 0 8 8h36a8 8 0 0 0 8-8V12a8 8 0 0 0-8-8H12zM6 12a6 6 0 0 1 6-6h36a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V12z'/%3C/g%3E%3C/svg%3E");
+            background-size: cover;
+            background-attachment: fixed;
+        }
+
+        /* Головний контент */
+        #selection-stage {
+            z-index: 5; 
+            position: relative; 
+            pointer-events: none; /* Дозволяємо клікам проходити наскрізь, крім інтерактивних елементів */
+        }
+        
+        /* Стилі для створення ефекту віяла карт */
+        .card-fan-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 10px;
+            background: linear-gradient(to top, rgba(28, 15, 43, 1) 0%, rgba(28, 15, 43, 0.8) 50%, rgba(28, 15, 43, 0) 100%);
+            z-index: 50; 
+            pointer-events: auto; /* Явно вмикаємо кліки на контейнері віяла */
+        }
+
+        /* Анімація для пульсуючого сяйва обраної карти */
+        @keyframes magicPulse {
+            0% { box-shadow: 0 0 25px 10px var(--color-highlight); filter: brightness(1.5); }
+            50% { box-shadow: 0 0 60px 20px var(--color-highlight), 0 0 40px 15px rgba(255, 255, 255, 1); filter: brightness(2.0); }
+            100% { box-shadow: 0 0 25px 10px var(--color-highlight); filter: brightness(1.5); }
+        }
+
+        .card-back {
+            width: 60px; 
+            height: 100px; 
+            background-color: var(--color-card-back);
+            
+            /* НОВИЙ СКЛАДНИЙ МІСТИЧНИЙ SVG ВІЗЕРУНОК */
+            background-image: url("data:image/svg+xml,%3Csvg width='100%25' height='100%25' viewBox='0 0 60 100' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='0' y='0' width='60' height='100' fill='none'/%3E%3C!-- Зовнішня Рамка --%3E%3Crect x='3' y='3' width='54' height='94' fill='none' stroke='%23facc15' stroke-width='0.5' rx='3'/%3E%3C!-- Внутрішня Овальна Рамка --%3E%3Cellipse cx='30' cy='50' rx='20' ry='35' fill='none' stroke='%23facc15' stroke-width='0.4'/%3E%3C!-- Зірки та Місяці --%3E%3Ccircle cx='30' cy='10' r='0.5' fill='%23facc15'/%3E%3Ccircle cx='30' cy='90' r='0.5' fill='%23facc15'/%3E%3Cpath d='M25 5 L35 5 M5 20 L55 20 M5 80 L55 80' stroke='%23facc15' stroke-width='0.2'/%3E%3Cpath d='M30 45 L30 55 M25 50 L35 50' stroke='%23facc15' stroke-width='0.3'/%3E%3Cpath d='M10 5 A1 1 0 0 1 10 7' fill='none' stroke='%23facc15' stroke-width='0.5'/%3E%3Ccircle cx='10' cy='10' r='0.5' fill='%23facc15'/%3E%3Ccircle cx='50' cy='10' r='0.5' fill='%23facc15'/%3E%3Ccircle cx='10' cy='90' r='0.5' fill='%23facc15'/%3E%3Ccircle cx='50' cy='90' r='0.5' fill='%23facc15'/%3E%3C/svg%3E");
+            background-size: cover;
+            background-repeat: no-repeat;
+            
+            border: 3px solid var(--color-accent);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease, opacity 0.5s ease; /* Додано opacity для плавного зникнення */
+            cursor: pointer;
+            position: absolute;
+            bottom: 40px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 0.75rem;
+            color: transparent; /* !!! ПРИХОВУЄМО НУМЕРАЦІЮ/ТЕКСТ, ЩОБ БУВ ВИДНО ЛИШЕ УЗОР !!! */
+            user-select: none;
+            text-shadow: 0 0 5px #000;
+            transform-origin: bottom center; 
+            pointer-events: auto; 
+            text-align: center;
+        }
+        
+        /* Стилі для обраної карти (з анімацією) */
+        .card-back.selected {
+            border-color: var(--color-highlight);
+            box-shadow: 0 0 15px 5px var(--color-highlight); 
+            cursor: default;
+            pointer-events: none; 
+            opacity: 1; 
+            transform: translateY(-20px) scale(1.15) !important; 
+            z-index: 80 !important; 
+            animation: magicPulse 1.2s infinite alternate ease-in-out; /* Анімація пульсу */
+            /* *** КЛЮЧОВЕ ЗМІНА: НЕ ПРИБИРАЄМО background-image *** */
+            filter: drop-shadow(0 0 10px var(--color-highlight)); 
+            color: var(--color-highlight);
+        }
+        
+        /* Стиль для наведення */
+        .card-back:not(.selected):hover {
+            transform: translateY(-5px) scale(1.08); 
+            border-color: var(--color-highlight);
+            box-shadow: 0 0 25px 5px var(--color-highlight), 0 0 15px 3px var(--color-accent); 
+            filter: drop-shadow(0 0 12px var(--color-highlight));
+        }
+
+        /* Стиль вмісту плейсхолдерів (Карта 1, 2, 3) */
+        .placeholder-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%; 
+            text-align: center;
+            padding: 0.5rem;
+            line-height: 1.2; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            white-space: normal;
+        }
+
+        /* Стиль для критичного повідомлення про помилку */
+        .critical-error {
+            background-color: #3b0000; 
+            border: 2px solid #ff0000;
+            color: #ffcccc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px #000;
+        }
+        
+        /* НОВИЙ СТИЛЬ: Модальне вікно */
+        .result-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            background-color: rgba(0, 0, 0, 0.75); 
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            opacity: 0;
+            transition: opacity 0.4s ease-out;
+            cursor: pointer;
+        }
+
+        .result-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Стиль вмісту модального вікна */
+        #interpretation-modal {
+            background-color: var(--color-bg);
+            border: 3px solid var(--color-highlight);
+            border-radius: 12px;
+            box-shadow: 0 10px 50px 10px rgba(250, 204, 21, 0.4);
+            max-width: 95%;
+            width: 500px;
+            max-height: 90%;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+            cursor: default;
+            opacity: 0;
+            transform: scale(0.7) translateY(-50px);
+            transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+            pointer-events: auto; /* ГАРАНТІЯ КЛІКАБЕЛЬНОСТІ ВСЕРЕДИНІ МОДАЛУ */
+        }
+        
+        .result-overlay.active #interpretation-modal {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+        
+        /* НОВИЙ СТИЛЬ: Контейнер для поля запитання та кнопки */
+        #question-and-button-area {
+            position: relative;
+            z-index: 90; /* ДУЖЕ ВИСОКИЙ Z-INDEX */
+            pointer-events: auto; 
+            padding: 10px 0; /* Зменшуємо вертикальний padding */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px; /* Зменшуємо простір між елементами */
+        }
+        
+        /* НОВИЙ СТИЛЬ ДЛЯ КОМПАКТНОСТІ */
+        .compact-input-group {
+            display: flex;
+            flex-direction: column; /* Змінюємо на стовпчик на мобільних для кращої читабельності */
+            gap: 5px; 
+            align-items: flex-start;
+            width: 100%;
+        }
+        
+        .compact-input-group label {
+            text-align: left;
+            font-size: 0.9rem;
+            /* Зменшуємо розмір шрифту мітки, щоб вона займала менше місця */
+        }
+        
+        /* Фіксуємо розмір інструкції для економії місця */
+        #instruction {
+            font-size: 1.1rem; /* Зменшили розмір шрифту */
+            margin-bottom: 0.5rem; /* Зменшили відступ */
+            min-height: 40px; /* Фіксуємо висоту для уникнення стрибків */
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <!-- Головний контент: Заголовок та інструкції --><main id="selection-stage" class="text-center max-w-md mx-auto w-full">
+        <h1 class="text-3xl font-bold mb-4 text-white uppercase tracking-wider">
+            Таро: <span class="text-amber-300">Оберіть Свій Шлях</span>
+        </h1>
+        <p id="instruction" class="font-semibold text-gray-300">
+            Залишилося обрати 3 карти...
+        </p>
+
+        <!-- Обрані карти будуть відображатися тут --><div id="selected-cards-display" class="flex justify-center space-x-2 md:space-x-4 mt-2 mb-2 h-40">
+            <div class="w-20 h-36 bg-gray-700/50 rounded-lg border-2 border-dashed border-gray-500 placeholder-content text-sm p-2">Карта 1</div>
+            <div class="w-20 h-36 bg-gray-700/50 rounded-lg border-2 border-dashed border-gray-500 placeholder-content text-sm p-2">Карта 2</div>
+            <div class="w-20 h-36 bg-gray-700/50 rounded-lg border-2 border-dashed border-gray-500 placeholder-content text-sm p-2">Карта 3</div>
+        </div>
+        
+        <!-- КОНТЕЙНЕР ДЛЯ ПОЛЯ ЗАПИТАННЯ ТА КНОПКИ -->
+        <div id="question-and-button-area">
+            
+            <!-- Поле для введення запитання (ТЕПЕР ВОНО ПЕРШЕ) --><div class="w-full max-w-xs">
+                <div class="compact-input-group">
+                    <label for="tarot-question" class="text-lg font-medium text-gray-200">
+                        Задайте картам запитання (за бажанням):
+                    </label>
+                    <input type="text" id="tarot-question"
+                           class="w-full p-2 bg-gray-800 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:ring-amber-400 focus:border-amber-400 focus:outline-none"
+                           placeholder="Наприклад: 'Що мене чекає у коханні?'"
+                           style="pointer-events: auto;"> 
+                </div>
+            </div>
+
+            <!-- Кнопка "Отримати Тлумачення" (ТЕПЕР ВОНА ОСТАННЯ) --><div id="result-btn-wrapper" class="w-full max-w-xs mt-3" style="display: none;">
+                <button id="show-result-btn" 
+                        class="w-full py-3 px-6 bg-amber-400 hover:bg-amber-500 text-gray-900 font-bold rounded-full shadow-lg transition duration-300 transform hover:scale-105 block"
+                        onclick="showResult()"
+                        style="pointer-events: auto;"> 
+                    Отримати Тлумачення ✨
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Оверлей для Модального Вікна --><section id="result-overlay" class="result-overlay" onclick="closeModal(event)">
+        
+        <!-- Контент Модального Вікна --><div id="interpretation-modal" onclick="event.stopPropagation()">
+
+            <h2 class="text-3xl font-bold mb-6 text-amber-400 text-center">Ваше Тлумачення Готове!</h2>
+            
+            <!-- Loading Indicator --><div id="loading-spinner" class="flex flex-col items-center text-white p-6 rounded-lg bg-gray-800/70 shadow-2xl">
+                <svg class="animate-spin h-8 w-8 text-amber-400 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <p class="text-lg">Аркани розкриваються...</p>
+            </div>
+
+            <!-- Interpretation Area --><div id="interpretation-area" class="hidden w-full text-left p-2">
+                <h3 class="text-2xl font-semibold mb-4 text-amber-300 border-b border-amber-400/30 pb-2">Тлумачення від Майстра Арканів:</h3>
+                <div id="interpretation-content" class="text-lg leading-relaxed text-gray-200 whitespace-pre-wrap">
+                    <!-- Local interpretation will be injected here --></div>
+                <!-- Source Citations Area --><div id="citation-area" class="mt-6 pt-4 border-t border-gray-700 text-sm text-gray-400">
+                    <!-- Citations will be injected here --></div>
+            </div>
+            
+            <button id="reset-btn" class="w-full mt-6 py-3 px-6 bg-amber-400 hover:bg-amber-500 text-gray-900 font-bold rounded-full shadow-lg transition duration-300 transform hover:scale-105" style="pointer-events: auto;">
+                Розпочати Нове Ворожіння
+            </button>
+        </div>
+    </section>
+
+    <!-- Контейнер для віяла карт (закріплений знизу) --><div id="card-fan" class="card-fan-container">
+        <!-- 78 рубашок карт будуть згенеровані тут за допомогою JS --></div>
+
+    <script>
+        // Повний список з 78 карт Таро
+        const TAROT_CARD_NAMES = [
+            // Major Arcana (22)
+            "Шут", "Маг", "Жриця", "Імператриця", "Імператор", "Ієрофант", "Закохані", "Колісниця", "Сила", "Відлюдник", 
+            "Колесо Фортуни", "Справедливість", "Повішений", "Смерть", "Помірність", "Диявол", "Вежа", "Зірка", "Місяць", 
+            "Сонце", "Суд", "Світ",
+            // Minor Arcana - Жезли (14)
+            "Туз Жезлів", "Двійка Жезлів", "Трійка Жезлів", "Четвірка Жезлів", "П’ятірка Жезлів", "Шістка Жезлів", "Сімка Жезлів", 
+            "Вісімка Жезлів", "Дев’ятка Жезлів", "Десятка Жезлів", "Паж Жезлів", "Лицар Жезлів", "Королева Жезлів", "Король Жезлів",
+            // Minor Arcana - Кубки (14)
+            "Туз Кубків", "Двійка Кубків", "Трійка Кубків", "Четвірка Кубків", "П’ятірка Кубків", "Шістка Кубків", "Сімка Кубків", 
+            "Вісімка Кубків", "Дев’ятка Кубків", "Десятка Кубків", "Паж Кубків", "Лицар Кубків", "Королева Кубків", "Король Кубків",
+            // Minor Arcana - Мечі (14)
+            "Туз Мечів", "Двійка Мечів", "Трійка Мечів", "Четвірка Мечів", "П’ятірка Мечів", "Шістка Мечів", "Сімка Мечів", 
+            "Вісімка Мечів", "Дев’ятка Мечів", "Десятка Мечів", "Паж Мечів", "Лицар Мечів", "Королева Мечів", "Король Мечів",
+            // Minor Arcana - Пентаклі (14)
+            "Туз Пентаклів", "Двійка Пентаклів", "Трійка Пентаклів", "Четвірка Пентаклів", "П’ятірка Пентаклів", "Шістка Пентаклів", 
+            "Сімка Пентаклів", "Вісімка Пентаклів", "Дев’ятка Пентаклів", "Десятка Пентаклів", "Паж Пентаклів", "Лицар Пентаклів", 
+            "Королева Пентаклів", "Король Пентаклів"
+        ];
+
+        // Ключові значення карт, надані користувачем (використовуються для інструктажу API)
+        const CUSTOM_MEANINGS = {
+            "Шут": "новий початок, ризик.", "Маг": "дія, проявлення, контроль.", "Жриця": "інтуїція, приховане.", "Імператриця": "творчість, ріст, комфорт.", "Імператор": "структура, влада, порядок.", "Ієрофант": "традиції, навчання.", "Закохані": "вибір серцем, союз.", "Колісниця": "воля, рух, перемога.", "Сила": "спокійна внутрішня міць.", "Відлюдник": "пошук відповідей, пауза.", "Колесо Фортуни": "зміни, цикл, шанс.", "Справедливість": "баланс, чесність, наслідки.", "Повішений": "інше бачення, пауза.", "Смерть": "завершення, трансформація.", "Помірність": "баланс, гармонія, спокій.", "Диявол": "залежності, спокуси.", "Вежа": "раптовий злам, звільнення.", "Зірка": "надія, натхнення.", "Місяць": "страхи, ілюзії.", "Сонце": "ясність, успіх, радість.", "Суд": "пробудження, рішення.", "Світ": "завершення, результат.",
+            "Туз Жезлів": "енергія, старт.", "Двійка Жезлів": "планування.", "Трійка Жезлів": "прогрес.", "Четвірка Жезлів": "стабільність, радість.", "П’ятірка Жезлів": "конфлікти.", "Шістка Жезлів": "перемога.", "Сімка Жезлів": "оборона позицій.", "Вісімка Жезлів": "швидкість, новини.", "Дев’ятка Жезлів": "витривалість.", "Десятка Жезлів": "перевантаження.", "Паж Жезлів": "натхнення, навчання.", "Лицар Жезлів": "пристрасть, дія.", "Королева Жезлів": "творча сила.", "Король Жезлів": "лідерство, ініціатива.",
+            "Туз Кубків": "почуття, натхнення.", "Dвійка Кубків": "взаємність, союз.", "Трійка Кубків": "свято, підтримка.", "Четвірка Кубків": "апатія.", "П’ятірка Кубків": "розчарування.", "Шістка Кубків": "ностальгія.", "Сімка Кубків": "ілюзії, вибір.", "Вісімка Кубків": "відхід.", "Дев’ятка Кубків": "задоволення.", "Десятка Кубків": "гармонія, сім’я.", "Паж Кубків": "емоційні новини.", "Лицар Кубків": "романтика, пропозиція.", "Королева Кубків": "інтуїтивність, глибина.", "Король Кубків": "зрілі почуття, стабільність.",
+            "Туз Мечів": "ясність, рішення.", "Dвійка Мечів": "нерiшучість.", "Трійка Мечів": "біль.", "Четвірка Мечів": "відпочинок.", "П’ятірка Мечів": "конфлікт без переможців.", "Шістка Мечів": "перехід.", "Сімка Мечів": "хитрість.", "Вісімка Мечів": "самообмеження.", "Дев’ятка Мечів": "тривога.", "Десятка Мечів": "кінець, виснаження.", "Паж Мечів": "інформація, спостереження.", "Лицар Мечів": "різкі дії, прямота.", "Королева Мечів": "логіка, кордони.", "Король Мечів": "розум, стратегія.",
+            "Туз Пентаклів": "ресурс, можливість.", "Dвійка Пентаклів": "балансування.", "Трійка Пентаклів": "співпраця.", "Четвірка Пентаклів": "контроль, скупість.", "П’ятірка Пентаклів": "нестача.", "Шістка Пентаклів": "допомога, обмін.", "Сімка Пентаклів": "очікування, процес.", "Вісімка Пентаклів": "майстерність, робота.", "Дев’ятка Пентаклів": "самодостатність.", "Десятка Пентаклів": "стабільність, родина, спадок.", "Паж Пентаклів": "навчання, практичність.", "Лицар Пентаклів": "стабільні дії.", "Королева Пентаклів": "догляд, добробут.", "Король Пентаклів": "фінансова мудрість, стабільність."
+        };
+
+        // Глобальні змінні
+        let selectedCardNames = []; // Зберігаємо назви карт
+        const MAX_SELECTIONS = 3;
+        const TOTAL_CARDS = TAROT_CARD_NAMES.length; // 78 карт
+        
+        const instructionText = document.getElementById('instruction');
+        const tarotQuestionInput = document.getElementById('tarot-question');
+        const showResultButton = document.getElementById('show-result-btn');
+        const selectedCardsDisplay = document.getElementById('selected-cards-display');
+        const fanContainer = document.getElementById('card-fan');
+
+        // Елементи для результату
+        const resultOverlay = document.getElementById('result-overlay');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const interpretationArea = document.getElementById('interpretation-area');
+        const interpretationContent = document.getElementById('interpretation-content');
+        const citationArea = document.getElementById('citation-area');
+        const resetButton = document.getElementById('reset-btn');
+        
+        // Масив для збереження посилань на плейсхолдери обраних карт
+        const placeholderCards = selectedCardsDisplay.querySelectorAll('div');
+        
+        // Отримуємо обгортку кнопки
+        const resultBtnWrapper = document.getElementById('result-btn-wrapper'); 
+
+        // ФУНКЦІЯ ПОВЕРНЕННЯ ДО ПОЧАТКОВОГО СТАНУ (РУЧНЕ СКИДАННЯ)
+        function resetState() {
+            // 1. Скидання обраних карт
+            selectedCardNames = []; 
+
+            // 2. Скидання UI: приховування оверлею
+            resultOverlay.style.display = 'none';
+            resultOverlay.classList.remove('active');
+            
+            // 3. Скидання кнопки "Отримати Тлумачення"
+            resultBtnWrapper.style.display = 'none'; 
+            resultBtnWrapper.style.pointerEvents = 'none';
+            
+            // 4. Скидання інструкцій
+            updateInstruction(0);
+            updateSelectedCardsDisplay();
+            tarotQuestionInput.value = '';
+
+            // 5. Повернення клікабельності картам
+            const allCards = document.querySelectorAll('.card-back');
+            allCards.forEach(card => {
+                card.classList.remove('selected');
+                card.style.animation = '';
+                card.style.boxShadow = '';
+                card.style.filter = '';
+                card.style.opacity = '1'; // ВАЖЛИВО: Повертаємо прозорість до 1
+                card.style.pointerEvents = 'auto'; // ВАЖЛИВО: Повертаємо клікабельність
+                card.textContent = card.getAttribute('data-card-name'); // Повертаємо назву карти
+            });
+            
+            // 6. Повторна ініціалізація колоди для нового випадкового порядку
+            fanContainer.innerHTML = ''; // Очищаємо контейнер
+            initializeCardFan(); // Генеруємо нову перемішану колоду
+
+            console.log("Додаток скинуто до початкового стану.");
+        }
+
+
+        // Функція для генерації 78 карт та формування віяла
+        function initializeCardFan() {
+            const totalAngle = 150; 
+            const startAngle = -75; 
+            const angleStep = totalAngle / (TOTAL_CARDS - 1);
+            const xOffsetMultiplier = 5.5; 
+            const initialXOffset = -((TOTAL_CARDS - 1) / 2) * xOffsetMultiplier;
+            
+            // Перемішуємо карти перед відображенням
+            const shuffledCardNames = [...TAROT_CARD_NAMES].sort(() => Math.random() - 0.5);
+
+            for (let i = 0; i < TOTAL_CARDS; i++) {
+                const cardName = shuffledCardNames[i];
+                const card = document.createElement('div');
+                
+                card.classList.add('card-back');
+                card.setAttribute('data-card-name', cardName);
+                // !!! ПРИХОВУЄМО НУМЕРАЦІЮ/ТЕКСТ, ЩОБ БУВ ВИДНО ЛИШЕ УЗОР !!!
+                card.textContent = ''; 
+                
+                // Динамічний розрахунок трансформацій
+                const currentAngle = startAngle + i * angleStep;
+                const currentX = initialXOffset + i * xOffsetMultiplier;
+                
+                card.style.transform = `translateX(${currentX}px) rotate(${currentAngle}deg)`;
+                card.style.zIndex = i + 10; 
+
+                fanContainer.appendChild(card);
+            }
+        }
+
+        // Функція для оновлення тексту інструкції
+        function updateInstruction(count) {
+            const remaining = MAX_SELECTIONS - count;
+            if (remaining > 0) {
+                instructionText.textContent = `Залишилося обрати ${remaining} карти...`;
+            } else {
+                instructionText.textContent = "Ваш розклад готовий! Натисніть кнопку 'Отримати Тлумачення'.";
+            }
+        }
+
+        // Функція для оновлення відображення обраних карт (плейсхолдерів)
+        function updateSelectedCardsDisplay() {
+            const positions = ["Минуле", "Сьогодення", "Майбутнє"];
+
+            placeholderCards.forEach((ph, index) => {
+                const cardName = selectedCardNames[index];
+                
+                ph.classList.remove('bg-gray-700/50', 'border-dashed', 'bg-amber-400/20', 'border-solid', 'border-amber-400', 'text-amber-200', 'text-xs', 'font-semibold');
+                ph.classList.add('text-sm', 'text-gray-400');
+                ph.innerHTML = `<div class="placeholder-content">Карта ${index + 1}</div>`;
+
+                // Якщо карта обрана, оновлюємо плейсхолдер
+                if (cardName) {
+                    ph.innerHTML = `<div class="placeholder-content"><span class="font-bold">${positions[index]}:</span><br/>${cardName}</div>`;
+                    ph.classList.remove('bg-gray-700/50', 'border-dashed', 'text-sm', 'text-gray-400');
+                    ph.classList.add('bg-amber-400/20', 'border-solid', 'border-amber-400', 'text-amber-200', 'text-xs', 'font-semibold');
+                }
+            });
+        }
+
+        // Обробник кліку на карту (використовується делегування)
+        function handleCardClick(event) {
+            const card = event.target.closest('.card-back');
+            
+            if (!card) return;
+
+            const cardName = card.getAttribute('data-card-name');
+            
+            if (selectedCardNames.length < MAX_SELECTIONS) {
+                if (card.classList.contains('selected')) return;
+
+                selectedCardNames.push(cardName);
+                card.classList.add('selected');
+                
+                // Візуальне оновлення іконки
+                card.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-amber-300" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>`;
+                
+                updateInstruction(selectedCardNames.length);
+                updateSelectedCardsDisplay();
+                
+                // Якщо обрано 3 карти, показуємо кнопку ЧЕРЕЗ БАТЬКІВСЬКИЙ ЕЛЕМЕНТ
+                if (selectedCardNames.length === MAX_SELECTIONS) {
+                    // ГАРАНТОВАНА ПОЯВА КНОПКИ (використовуємо інлайн-стиль)
+                    resultBtnWrapper.style.display = 'block'; 
+                    resultBtnWrapper.style.pointerEvents = 'auto';
+                    
+                    // НОВИЙ КОД: Зупинка пульсування та приховування карт
+                    const allSelectedCards = document.querySelectorAll('.card-back.selected');
+                    allSelectedCards.forEach(c => {
+                        c.style.animation = 'none'; // Зупинити анімацію
+                        // *** ФІНАЛЬНЕ ВИПРАВЛЕННЯ СВІТІННЯ ***
+                        c.style.opacity = '0'; // ЗРОБИТИ КАРТУ НЕВИДИМОЮ
+                        c.style.boxShadow = 'none'; 
+                        c.style.filter = 'none';
+                        c.style.pointerEvents = 'none'; // Вимикаємо кліки назавжди
+                    });
+                }
+            }
+        }
+        
+        // ФУНКЦІЯ ЛОКАЛЬНОГО ТЛУМАЧЕННЯ (ЗАМІСТЬ API)
+        function generateLocalInterpretation(cardNames, question) {
+            const spread = [
+                { position: 'Минуле', card: cardNames[0], meaning: CUSTOM_MEANINGS[cardNames[0]] },
+                { position: 'Сьогодення', card: cardNames[1], meaning: CUSTOM_MEANINGS[cardNames[1]] },
+                { position: 'Майбутнє', card: cardNames[2], meaning: CUSTOM_MEANINGS[cardNames[2]] }
+            ];
+
+            let interpretation = `
+**🔮 Тлумачення від Майстра Арканів 🔮**
+
+Ваш розклад "Минуле-Сьогодення-Майбутнє" розкриває шлях енергій, що формують вашу долю. Ось що віщують Аркани:
+
+---
+**1. Минуле: ${spread[0].card}**
+Цей Аркан свідчить, що ваш фундамент був закладений енергією ${spread[0].card}. Це відображає період, позначений ${spread[0].meaning.replace(/\.$/, '')}.
+</br>
+
+**2. Сьогодення: ${spread[1].card}**
+У теперішньому моменті домінує енергія ${spread[1].card}. Вона закликає вас сфокусуватися на стані, що відповідає ${spread[1].meaning.replace(/\.$/, '')}. Це ключова точка, де ви можете використати свою силу для впливу на майбутнє.
+</br>
+
+**3. Майбутнє: ${spread[2].card}**
+На горизонті з'являється вплив ${spread[2].card}. Ця карта пророкує, що ваш шлях приведе до етапу ${spread[2].meaning.replace(/\.$/, '')}.
+</br>
+---
+`;
+
+            // --- НОВИЙ СИНТЕЗ (для унікальності тлумачення та наративу) ---
+            // Функція для виділення чистого, наративного ключа (перше слово або фраза)
+            const getCleanKeyword = (meaning) => {
+                const parts = meaning.replace(/\.$/, '').split(',');
+                return parts[0].trim().toLowerCase(); // Використовуємо нижній регістр для кращої інтеграції
+            };
+
+            const pastKey = getCleanKeyword(spread[0].meaning);
+            const presentKey = getCleanKeyword(spread[1].meaning);
+            const futureKey = getCleanKeyword(spread[2].meaning);
+            
+            let conclusion = "";
+            
+            // Шаблони для з'єднання трьох позицій (фокусуємося на наративі та відмінках)
+            const templates = [
+                // Шаблон 1: Зв'язок між минулим, теперішнім і майбутнім
+                `Ваша подорож має глибоке коріння: минулий етап, позначений ${pastKey}, заклав основу для вашого теперішнього. Зараз, через необхідність ${presentKey}, ви активно формуєте своє майбутнє. Якщо ви приймете цей шлях, результатом стане ${futureKey} — це ваша доля.`,
+                
+                // Шаблон 2: Виклик та трансформація
+                `Карти вказують на важливу трансформацію. Досвід ${pastKey} зараз вимагає від вас концентрації на ${presentKey}. Не бійтеся змін; цей етап є необхідним кроком, щоб досягти стану ${futureKey} у вашому житті.`,
+                
+                // Шаблон 3: Порада та рішучість
+                `Минуле просить вас пам'ятати про ${pastKey}. Зараз, коли ви стоїте на роздоріжжі, провідна енергія — ${presentKey}. Будьте рішучими у своїх діях. Якщо ви будете слухати своє серце, результат буде наповнений ${futureKey}.`,
+            ];
+
+            // Вибираємо випадковий шаблон для різноманітності
+            const randomIndex = Math.floor(Math.random() * templates.length);
+            conclusion = templates[randomIndex].replace(/\*\*/g, ''); // Видаляємо жирний шрифт
+            
+            // --- ЗАВЕРШЕННЯ ТЛУМАЧЕННЯ ---
+            
+            if (question) {
+                interpretation += `**Зведений Висновок (Фокус на запитання "${question}"):** ${conclusion} Пам'ятайте, що Таро лише вказує на ймовірний шлях, вибір завжди за вами.\n\n`;
+            } else {
+                 interpretation += `**Зведений Висновок (Шлях та Доля):** ${conclusion} Прийміть мудрість цього розкладу.\n\n`;
+            }
+            
+            return { text: interpretation.trim(), sources: [] };
+        }
+
+
+        // Функція для показу секції результату
+        async function showResult() {
+            if (selectedCardNames.length !== MAX_SELECTIONS) return;
+
+            const userQuestion = tarotQuestionInput.value.trim();
+            
+            // !!! МИТТЄВА ПОЯВА ОВЕРЛЕЮ !!!
+            resultOverlay.style.display = 'flex'; 
+            resultOverlay.classList.add('active'); 
+            
+            loadingSpinner.classList.remove('hidden'); 
+            interpretationArea.classList.add('hidden'); 
+            
+            interpretationContent.textContent = '';
+            citationArea.textContent = '';
+
+            const performInterpretation = async () => {
+                try {
+                    await new Promise(resolve => setTimeout(resolve, 800)); // Затримка для ефекту
+
+                    const reading = generateLocalInterpretation(selectedCardNames, userQuestion);
+                    
+                    interpretationContent.innerHTML = reading.text.replace(/\n/g, '<br>');
+
+                    citationArea.textContent = 'Тлумачення згенеровано внутрішнім Майстром Арканів на основі ваших ключів.';
+                    
+                    interpretationArea.classList.remove('hidden');
+
+                } catch (error) {
+                    console.error("CRITICAL ERROR DURING INTERPRETATION:", error);
+                    interpretationContent.innerHTML = `<div class="critical-error"><p>🔴 КРИТИЧНА ПОМИЛКА ТЛУМАЧЕННЯ 🔴</p><p class="mt-2 text-sm">Не вдалося згенерувати тлумачення: ${error.message}.</p><p class="mt-4 text-xs">Будь ласка, натисніть "Розпочати Нове Ворожіння".</p></div>`;
+                    interpretationArea.classList.remove('hidden');
+
+                } finally {
+                    loadingSpinner.classList.add('hidden');
+                }
+            };
+            
+            performInterpretation();
+        }
+
+        // Функція для закриття модального вікна
+        function closeModal(event) {
+            // Закриття відбувається лише якщо клік був по оверлею
+            if (event.target.id === 'result-overlay') {
+                resetState(); 
+            }
+        }
+
+        // Ініціалізація: додавання слухачів подій
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Ініціалізуємо карти
+            initializeCardFan(); 
+            
+            // 2. Додаємо делегування подій на контейнер віяла
+            fanContainer.addEventListener('click', handleCardClick);
+            
+            // 3. Додаємо слухача до кнопки СКИДАННЯ
+            resetButton.addEventListener('click', resetState);
+
+            // 4. Ініціалізуємо UI
+            updateInstruction(0);
+            updateSelectedCardsDisplay();
+            
+            // 5. Ховаємо оверлей
+            resultOverlay.style.display = 'none';
+            resultOverlay.classList.remove('active');
+            
+            // 6. Ховаємо кнопку на старті, як тільки DOM готовий (для уникнення конфліктів)
+            resultBtnWrapper.style.display = 'none'; 
+            resultBtnWrapper.style.pointerEvents = 'none';
+        });
+
+    </script>
+</body>
+</html>
